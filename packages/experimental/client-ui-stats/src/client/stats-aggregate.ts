@@ -1,6 +1,7 @@
 /** Turn aggregation over the step metrics a window holds. */
 
 import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
+import { outputThroughput } from './decode-throughput.ts'
 import type {
   StatsCall, StatsCompactionMetrics, StatsContribution, StatsEventMetrics, StatsStepMetrics, StatsToolCount,
   StatsTurnMetrics,
@@ -190,7 +191,11 @@ export function aggregateTurn(turn: number, steps: readonly StatsStepMetrics[]):
     model: modelUnknown === all ? null : modelSum,
     modelPending: modelUnknown,
     decode: decodeUnknown === all ? null : decodeSum,
-    tps: decodeSum > 0 && outputSum > 0 ? outputSum / (decodeSum / 1000) : null,
+    tps: outputThroughput(
+      decodeUnknown === all ? null : decodeSum,
+      outputUnknown === all ? null : outputSum,
+      modelUnknown === all ? null : modelSum,
+    ),
     output: outputUnknown === all ? null : outputSum,
     tool: toolPairable === 0 ? null : toolSum,
     toolWall: toolWallMeasured ? toolWallSum : null,
@@ -478,7 +483,7 @@ export function aggregateTotals(turns: readonly StatsTurnMetrics[]): StatsTotals
     ttftPending: ttftMeasured ? ttftPending : 0,
     model: modelMeasured ? modelSum : null,
     modelPending,
-    tps: outputMeasured && decodeSum > 0 && outputSum > 0 ? outputSum / (decodeSum / 1000) : null,
+    tps: outputThroughput(decodeSum, outputSum, modelMeasured ? modelSum : null),
     tool: toolMeasured ? toolSum : null,
     toolPending,
     toolWall: toolWallMeasured ? toolWallSum : null,

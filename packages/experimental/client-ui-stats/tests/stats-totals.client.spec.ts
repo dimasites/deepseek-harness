@@ -71,4 +71,10 @@ describe('whole-session totals', () => {
     expect(totals.cacheHit).toBeNull()
     expect(totals.tps).toBeNull()
   })
+
+  it('reads speed from model time when responses were delivered as end-of-step batches', () => {
+    // 91 753 tokens across 2.75 s of decode windows: a delivery burst, not a generation rate.
+    const batched = totalsFromProjections({ ...STATS, llmMs: 400_000, decodeMs: 2_750, decodeTokens: 91_753 }, USAGE)!
+    expect(batched.tps).toBe(91_753 / 400)
+  })
 })
