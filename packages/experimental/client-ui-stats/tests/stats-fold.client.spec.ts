@@ -1288,12 +1288,13 @@ describe('step metric derivation', () => {
     expect(noMessage.tps).toBeNull()
   })
 
-  it('derives speed only from a positive decode span and output', () => {
+  it('derives speed from the model window when a batched delivery leaves no decode span', () => {
     const zeroSpan = stepMetrics(stateOf({
       startTime: 1_000, firstTokenTime: 1_200, messageTime: 1_200, usage,
     }))
     expect(zeroSpan.decode).toBe(0)
-    expect(zeroSpan.tps).toBeNull()
+    // 40 tokens across the 200 ms the step took: the response arrived as one batch.
+    expect(zeroSpan.tps).toBe(200)
     const zeroOutput = stepMetrics(stateOf({
       startTime: 1_000, firstTokenTime: 1_100, messageTime: 1_500,
       usage: { inputTokens: 10, outputTokens: 0 },

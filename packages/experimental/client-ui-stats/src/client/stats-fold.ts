@@ -7,6 +7,7 @@ import type { AssistantMessage, ContentBlock, StreamChunk, UserMessage } from '@
 import { assistantStreamFirstTokenTime } from '@deepseek-ai/dsh-llm/assistant-stream'
 // Type-only: the PTC event members this fold reads.
 import type {} from '@deepseek-ai/dsh-tool-registry-ptc/types'
+import { outputThroughput } from './decode-throughput.ts'
 import type {
   StatsCall, StatsStepMetrics, StatsStepState, StatsToolCount,
 } from './stats-contract.ts'
@@ -639,9 +640,7 @@ export function stepMetrics(state: StatsStepState): StatsStepMetrics {
   const ttft = isNumber(start) && isNumber(first) ? Math.max(0, first - start) : null
   const model = isNumber(start) && isNumber(message) ? Math.max(0, message - start) : null
   const decode = isNumber(first) && isNumber(message) ? Math.max(0, message - first) : null
-  const tps = isNumber(decode) && decode > 0 && isNumber(output) && output > 0
-    ? output / (decode / 1000)
-    : null
+  const tps = outputThroughput(decode, output, model)
   const settled = isNumber(message)
   const calls = callList(state.calls)
   // The union spans every paired call, not just the row's displayed prefix.
